@@ -1,6 +1,8 @@
 ![Glimiboo · Voice + Canvas](docs/readme/glimiboo.svg)
 
-**Ask a question. Turn the answer into something you can play with.** Glimiboo pairs a conversation with a working canvas. Ask why a model reuses earlier tokens, then move a slider to see exactly which positions it reuses.
+**Show the AI where you got stuck, then try the idea yourself.** Glimiboo brings voice, screen sharing and text into one conversation. An interactive page opens beside the chat, so you can change a parameter and ask about the result without losing your place.
+
+Take the claim that a cache saves computation. Which work does it save? As the slider moves in the demo, green blocks show what the model reuses. Purple marks the new input.
 
 [中文](README.zh-CN.md) · [Run locally](#run-locally) · [Voice and vision](server/duplex_engine.py) · [Tool calling](server/agent_runner.py)
 
@@ -12,7 +14,7 @@
 
 **Stay in the conversation.** The experimental [live runtime](server/duplex_engine.py) accepts microphone audio and camera or screen frames. Spoken and typed turns share session context, so you can follow up in text. Live input needs a separate runtime.
 
-**Try the explanation.** Choose a card for a structured summary or an interactive page for a small experiment. The [canvas](web/public/app.js) keeps separate tabs for each result. In the clip, moving the slider changes how much of the sequence is cached.
+**Try the explanation.** Choose a card for a structured summary or an interactive page for a small experiment. The [canvas](web/public/app.js) keeps separate tabs for each result.
 
 **Revise one step.** In Studio, make “reuse previous results” precise. Keep the first card intact, change the second, then undo and redo the edit.
 
