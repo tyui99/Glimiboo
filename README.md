@@ -1,21 +1,26 @@
-# Glimiboo
+![Glimiboo · Voice + Canvas](docs/readme/glimiboo.svg)
 
-**Talk through an idea, turn it into a canvas, and keep editing it together.**
+**Ask a question. Turn the answer into something you can play with.** Glimiboo pairs a conversation with a working canvas. Ask why a model reuses earlier tokens, then move a slider to see exactly which positions it reuses.
 
-Glimiboo is an experimental multimodal assistant. Ask it to explain a topic, open the result in Studio, then change a single step or undo an edit without regenerating the whole document.
+[中文](README.zh-CN.md) · [Run locally](#run-locally) · [Voice and vision](server/duplex_engine.py) · [Tool calling](server/agent_runner.py)
 
-[中文](README.zh-CN.md) · [Studio](web/public/studio.js) · [Tool loop](server/agent_runner.py) · [Duplex engine](server/duplex_engine.py)
+![A question about KV cache becomes a slider. Green blocks show reused keys and values, purple marks the new position.](docs/readme/canvas.webp)
 
-## Explore the source
+*Captured in the [chat frontend](web/public/app.js) with a scripted reply and a sample HTML widget. Both clips use simulated API responses. Timing is illustrative.*
 
-| Area | What to look for |
-| --- | --- |
-| [Conversation](server/public_app.py) | Text and voice turns share session context. A per-session lock orders concurrent updates. |
-| [Studio](server/artifact_doc.py) | Edit, reorder and duplicate nodes. Version checks catch stale edits. Undo and redo keep changes reversible. |
-| [Tools](server/agent_runner.py) | A bounded loop lets a compatible model calculate, list document nodes and update text. |
-| [Live interaction](server/duplex_engine.py) | A separate experimental runtime takes audio and camera frames and streams speech. [Streaming ASR](server/asr_stream.py) handles partial transcripts separately. |
+## From conversation to canvas
 
-## Start with text and Studio
+**Stay in the conversation.** The experimental [live runtime](server/duplex_engine.py) accepts microphone audio and camera or screen frames. Spoken and typed turns share session context, so you can follow up in text. Live input needs a separate runtime.
+
+**Try the explanation.** Choose a card for a structured summary or an interactive page for a small experiment. The [canvas](web/public/app.js) keeps separate tabs for each result. In the clip, moving the slider changes how much of the sequence is cached.
+
+**Revise one step.** In Studio, make “reuse previous results” precise. Keep the first card intact, change the second, then undo and redo the edit.
+
+![Studio edits the decoding step of a two-card note, saves, undoes and redoes the change.](docs/readme/studio.webp)
+
+*The [Studio frontend](web/public/studio.js) opens a separate sample document. The HTML widget above is independent of this document.*
+
+## Run locally
 
 Use Python 3.10+ and an existing OpenAI-compatible chat server. Set the model ID to one served by your endpoint. The adapter appends `/v1/chat/completions` to the base URL.
 
@@ -30,12 +35,14 @@ python -m uvicorn server.openai_text_service:app --host 127.0.0.1 --port 8770 &
 python -m uvicorn server.public_app:app --host 127.0.0.1 --port 8780
 ```
 
-Open [the chat](http://127.0.0.1:8780/) and then [Studio](http://127.0.0.1:8780/studio) in the same browser. If required, supply `OPENAI_API_KEY` through your environment before starting either process. Agent actions require model support for tool calls.
+Open [chat](http://127.0.0.1:8780/). Enter a topic and choose **卡片** for cards or **交互页** for an interactive page. Results depend on the model. Provide `OPENAI_API_KEY` via the environment if required. Agent actions require a tool-capable model.
+
+[Studio](web/public/studio.js) needs a document in the same browser session. The [document API](server/public_app.py) creates one with `POST /api/doc`. Use the returned `doc_id` in `/studio?doc=<doc_id>`. A bare Studio URL has no document to edit.
 
 ## Scope and privacy
 
-- The commands above cover the text gateway only. The live routes expect a separate local service on port 8765. Model weights, hardware-specific dependencies, reference audio and deployment files are excluded.
-- Keep services on loopback. The experimental workbench has file-reading tools. The configured model provider receives prompts and tool context. Use synthetic examples and avoid sensitive media.
-- This is a source release. The clean installation and hardware paths have not been revalidated for this snapshot. No latency or production-readiness claims are made.
+- These commands start the text and canvas services. Live audio and video need a separate service on port 8765. Model weights, reference media and hardware dependencies are excluded.
+- Keep services on loopback. The experimental workbench includes file-reading tools. Prompts and tool context go to the configured model provider. Use synthetic data.
+- This release has not been revalidated on a clean installation or on accelerator hardware.
 
-[Apache License 2.0](LICENSE) covers the project code. Obtain model weights and dependencies under their respective terms.
+[Apache License 2.0](LICENSE) covers the project code. Models and dependencies have separate terms.

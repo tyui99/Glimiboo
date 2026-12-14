@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="252" viewBox="0 0 960 252">
+<style>@media(prefers-reduced-motion:no-preference){.ghost{animation:float 4s ease-in-out infinite}.line{animation:write 6s ease-in-out infinite}}
+@keyframes float{50%{transform:translateY(-12px)}}@keyframes write{0%,100%{stroke-dashoffset:190}38%,80%{stroke-dashoffset:0}}</style>
+<rect width="960" height="252" fill="#131627"/>
+<text x="32" y="100" font-family="Helvetica Neue,Arial,sans-serif" font-size="83" font-weight="bold" letter-spacing="-5" fill="#f7f5ff">Glimiboo</text>
+<text x="38" y="181" font-family="monospace" font-size="22" fill="#b8a6ff">Voice + Canvas</text>
+<rect x="550" y="34" width="376" height="184" rx="18" stroke="#494568" fill="#21253b"/>
+<path d="M704 81h146m-146 24h87" stroke="#827da4" stroke-width="9" stroke-linecap="round"/>
+<path class="line" d="M706 167q25 -68 61 -14t56 -7t58 -11" fill="none" stroke="#7fe0d0" stroke-width="6" stroke-linecap="round" stroke-dasharray="270"/>
+<g class="ghost"><g transform="translate(456 30) scale(4)">
+        <path d="M24 6c-8.3 0-14 6.2-14 14v18c0 2.2 2.6 3.4 4.3 2l3.2-2.6 3.3 2.7c1.2 1 2.9 1 4.1 0l3.3-2.7 3.2 2.6c1.7 1.4 4.3.2 4.3-2V20c0-7.8-5.7-14-14-14Z" fill="url(#g1)"/>
+        <circle cx="18.5" cy="21" r="2.6" fill="#0d0f14"/><circle cx="29.5" cy="21" r="2.6" fill="#0d0f14"/>
+        <circle cx="19.3" cy="20.2" r=".9" fill="#fff" opacity=".9"/><circle cx="30.3" cy="20.2" r=".9" fill="#fff" opacity=".9"/>
+        <path d="M20 28c1.4 1.2 6.6 1.2 8 0" stroke="#0d0f14" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <defs><linearGradient id="g1" x1="10" y1="6" x2="38" y2="42"><stop stop-color="#b8a6ff"/><stop offset="1" stop-color="#7fe0d0"/></linearGradient></defs>
+      </g></g></svg>
