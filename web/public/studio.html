@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Glimiboo Studio</title>
+<link rel="stylesheet" href="/static/style.css" />
+<style>
+  body { padding: 16px; }
+  .studio { max-width: 980px; margin: 0 auto; display: grid; gap: 12px; }
+  .bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .node { border: 1px solid var(--line); border-radius: 12px; padding: 10px; background: var(--bg-soft); }
+  .node.sel { border-color: var(--accent); }
+  .node input, .node textarea { width: 100%; background: transparent; color: var(--text);
+    border: 1px solid var(--line); border-radius: 8px; padding: 6px; font: inherit; }
+  .node .meta { font-size: 11px; color: var(--muted); font-family: ui-monospace, monospace; }
+  .hint { color: var(--muted); font-size: 12px; }
+  button { cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="studio">
+  <div class="bar">
+    <strong id="title">Studio</strong>
+    <span id="ver" class="hint"></span>
+    <button id="undo" class="ghost-btn">撤销</button>
+    <button id="redo" class="ghost-btn">重做</button>
+    <button id="save" class="ghost-btn">保存编辑</button>
+    <button id="ai" class="ghost-btn">AI 改选中</button>
+    <button id="rollback" class="ghost-btn">回滚到…</button>
+  </div>
+  <div id="nodes"></div>
+  <p class="hint" id="status">选择一张卡片，改标题/正文，或让 AI 只改选中的部分。</p>
+</div>
+<script type="module" src="/static/studio.js"></script>
+</body>
+</html>

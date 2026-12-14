@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0d0f14" />
+<title>Glimiboo — a little shadow that sees, hears, remembers, and helps</title>
+<link rel="stylesheet" href="/static/style.css" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>👻</text></svg>" />
+</head>
+<body>
+<div class="aurora" aria-hidden="true"></div>
+
+<header class="top">
+  <a class="brand" href="/" aria-label="Glimiboo">
+    <span class="ghost" aria-hidden="true">
+      <svg viewBox="0 0 48 48" width="34" height="34">
+        <path d="M24 6c-8.3 0-14 6.2-14 14v18c0 2.2 2.6 3.4 4.3 2l3.2-2.6 3.3 2.7c1.2 1 2.9 1 4.1 0l3.3-2.7 3.2 2.6c1.7 1.4 4.3.2 4.3-2V20c0-7.8-5.7-14-14-14Z" fill="url(#g1)"/>
+        <circle cx="18.5" cy="21" r="2.6" fill="#0d0f14"/><circle cx="29.5" cy="21" r="2.6" fill="#0d0f14"/>
+        <circle cx="19.3" cy="20.2" r=".9" fill="#fff" opacity=".9"/><circle cx="30.3" cy="20.2" r=".9" fill="#fff" opacity=".9"/>
+        <path d="M20 28c1.4 1.2 6.6 1.2 8 0" stroke="#0d0f14" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <defs><linearGradient id="g1" x1="10" y1="6" x2="38" y2="42"><stop stop-color="#b8a6ff"/><stop offset="1" stop-color="#7fe0d0"/></linearGradient></defs>
+      </svg>
+    </span>
+    <span class="brand-text"><strong>Glimiboo</strong><em>sees · hears · remembers · helps</em></span>
+  </a>
+  <div class="top-right">
+    <span id="status" class="pill idle" role="status" aria-live="polite">ready</span>
+    <button id="theme" class="icon-btn" title="切换主题" aria-label="切换主题">◐</button>
+  </div>
+</header>
+
+<main class="stage">
+  <section class="chat" aria-label="对话">
+    <div id="log" class="log" aria-live="polite"></div>
+
+    <div id="welcome" class="welcome">
+      <div class="hello">
+        <span class="ghost big" aria-hidden="true">
+          <svg viewBox="0 0 48 48" width="72" height="72">
+            <path d="M24 6c-8.3 0-14 6.2-14 14v18c0 2.2 2.6 3.4 4.3 2l3.2-2.6 3.3 2.7c1.2 1 2.9 1 4.1 0l3.3-2.7 3.2 2.6c1.7 1.4 4.3.2 4.3-2V20c0-7.8-5.7-14-14-14Z" fill="url(#g1)"/>
+            <circle cx="18.5" cy="21" r="2.6" fill="#0d0f14"/><circle cx="29.5" cy="21" r="2.6" fill="#0d0f14"/>
+            <path d="M20 28c1.4 1.2 6.6 1.2 8 0" stroke="#0d0f14" stroke-width="2" fill="none" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <p>你好，我是 Glimiboo。<br/>打字、说话、给我看你的屏幕都行。</p>
+      </div>
+    </div>
+
+    <div class="chips chips-persistent" id="chips">
+      <button class="chip" data-prompt="用三句话解释 KV Cache">解释 KV Cache</button>
+      <button class="chip" data-prompt="做一个 Attention 计算模拟器">做 Attention 模拟器</button>
+      <button class="chip" data-prompt="画一张大模型训练流程图">训练流程图</button>
+    </div>
+
+    <div class="livebar">
+      <button id="mic" class="mic-btn" aria-pressed="false" aria-label="开始语音对话">
+        <span class="mic-ico" aria-hidden="true">🎙</span>
+        <span class="mic-label">语音</span>
+      </button>
+      <div class="level" aria-hidden="true"><i id="levelBar"></i></div>
+      <div class="srcs">
+        <button class="src" data-src="camera" aria-pressed="false" title="打开摄像头">📷</button>
+        <button class="src" data-src="screen" aria-pressed="false" title="共享屏幕">🖥</button>
+        <button id="voiceCmd" class="src" title="按住说一条命令（5 秒）">🗣 命令</button>
+        <span id="privacy" class="privacy" hidden>● 摄像头/屏幕开启中</span>
+      </div>
+    </div>
+
+    <form id="composer" class="composer">
+      <textarea id="input" rows="1" placeholder="说点什么…（Enter 发送，Shift+Enter 换行）"
+                maxlength="1200" aria-label="输入消息"></textarea>
+      <div class="composer-actions">
+        <button type="button" id="makeScene" class="ghost-btn" title="画成卡片">卡片</button>
+        <button type="button" id="makeHtml" class="ghost-btn" title="生成可交互页面">交互页</button>
+        <button type="submit" id="send" class="send" aria-label="发送">↑</button>
+        <button type="button" id="stop" class="stop hidden" aria-label="停止">■</button>
+      </div>
+    </form>
+    <p class="foot">匿名公开测试 · 音视频只在内存里流转，不落盘</p>
+  </section>
+
+  <aside id="canvas" class="canvas" aria-label="画布">
+    <div class="canvas-head">
+      <span id="canvasTitle">画布</span>
+      <div class="canvas-tools"><button id="closeCanvas" class="icon-btn" aria-label="收起画布">✕</button></div>
+    </div>
+    <div id="canvasBody" class="canvas-body">
+      <p class="hint">让 Glimiboo 画一张卡片：输入话题后点「卡片」。</p>
+    </div>
+  </aside>
+</main>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script type="module" src="/static/app.js"></script>
+</body>
+</html>

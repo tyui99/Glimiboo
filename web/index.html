@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>local-omni · S4 workbench</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+<header>
+  <h1>local-omni <span class="tag">S4 workbench</span></h1>
+  <div id="pills">
+    <span id="status" class="status idle">idle</span>
+    <span id="fresh" class="pill">画面 —</span>
+    <span id="queue" class="pill">播放 0</span>
+  </div>
+</header>
+
+<main class="workbench">
+  <!-- left: inputs -->
+  <section class="pane">
+    <div class="preview">
+      <video id="cam" autoplay playsinline muted></video>
+      <video id="screen" class="hidden" autoplay playsinline muted></video>
+    </div>
+    <div class="controls">
+      <button id="start">开始</button>
+      <button id="stop" disabled>停止</button>
+      <div class="modes" role="group" aria-label="输入模式">
+        <button class="mode" data-mode="camera" disabled>摄像头</button>
+        <button class="mode" data-mode="screen" disabled>屏幕</button>
+        <button class="mode" data-mode="voice" disabled>仅语音</button>
+      </div>
+    </div>
+    <div class="controls">
+      <label>麦克风 <input id="mic" type="range" min="0" max="100" value="35" /></label>
+      <label class="chk"><input id="barge" type="checkbox" checked /> 允许打断</label>
+      <span id="perm" class="hint"></span>
+    </div>
+
+    <details class="settings">
+      <summary>设置（采样与画面）</summary>
+      <div class="grid2">
+        <label>帧率 fps <input id="cfgFps" type="number" step="0.5" min="0.2" max="10" value="1" /></label>
+        <label>JPEG 质量 <input id="cfgQ" type="number" step="0.05" min="0.2" max="0.95" value="0.65" /></label>
+        <label>变化阈值 <input id="cfgTh" type="number" step="0.005" min="0" max="0.5" value="0.02" /></label>
+        <label>最长边 px <input id="cfgSide" type="number" step="80" min="320" max="1600" value="960" /></label>
+      </div>
+      <button id="cfgApply">应用</button>
+      <p class="hint">帧率、质量、阈值都实时生效；阈值越高，越少的帧送到模型。</p>
+    </details>
+
+    <details class="settings" open>
+      <summary>会话</summary>
+      <div class="controls">
+        <input id="sessName" placeholder="新会话名称（可空）" />
+        <button id="sessNew">新建</button>
+        <button id="sessList">刷新列表</button>
+      </div>
+      <div id="sessOut" class="toolout"></div>
+    </details>
+  </section>
+
+  <!-- right: conversation + tools + tutor -->
+  <section class="pane">
+    <nav class="tabs">
+      <button class="tab active" data-tab="chat">对话</button>
+      <button class="tab" data-tab="tools">工具</button>
+      <button class="tab" data-tab="tutor">教学卡片</button>
+      <button class="tab" data-tab="canvas">画布</button>
+    </nav>
+
+    <div class="tabpane" id="tab-chat">
+      <div id="log" class="log"></div>
+      <form id="chatForm" class="chatbar">
+        <input id="chatInput" placeholder="打字提问…（可勾选「带上当前画面」）" autocomplete="off" />
+        <label class="chk"><input id="useFrame" type="checkbox" /> 带画面</label>
+        <label class="chk"><input id="voiceReply" type="checkbox" /> 语音播报</label>
+        <button type="submit">发送</button>
+      </form>
+      <div id="latency" class="hint">—</div>
+    </div>
+
+    <div class="tabpane hidden" id="tab-tools">
+      <form id="toolForm" class="chatbar">
+        <select id="toolName">
+          <option value="calc">calc</option>
+          <option value="find">find</option>
+          <option value="ls">ls</option>
+          <option value="read">read</option>
+          <option value="search">search</option>
+          <option value="summarize">summarize</option>
+        </select>
+        <input id="toolArgs" placeholder="参数，如 (17*23)-10 或 MiniCPM-o docs" />
+        <button type="submit">提交</button>
+      </form>
+      <div id="toolTasks" class="tasks"></div>
+      <div id="toolOut" class="toolout"></div>
+    </div>
+
+    <div class="tabpane hidden" id="tab-canvas">
+      <form id="artForm" class="chatbar">
+        <select id="artKind">
+          <option value="auto">自动</option>
+          <option value="scene">卡片</option>
+          <option value="html">可交互 HTML</option>
+        </select>
+        <input id="artPrompt" placeholder="说明要讲什么，例如：做一个 Attention 计算模拟器" />
+        <button type="submit">生成</button>
+      </form>
+      <div class="chatbar">
+        <input id="artEdit" placeholder="局部修改，例如：把温度滑块的默认值改成 2" />
+        <button id="artEditBtn" type="button">修改</button>
+        <select id="artVersions"></select>
+        <button id="artRollback" type="button">回滚</button>
+      </div>
+      <div id="artMsg" class="hint"></div>
+      <div id="artFrameWrap" class="artframe hidden">
+        <iframe id="artFrame" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe>
+      </div>
+      <div id="artScene" class="tutor"></div>
+      <div class="controls">
+        <button id="artExportHtml">导出 HTML</button>
+        <button id="artExportJson">导出 JSON</button>
+      </div>
+    </div>
+
+    <div class="tabpane hidden" id="tab-tutor">
+      <form id="tutorForm" class="chatbar">
+        <input id="tutorPrompt" placeholder="用一句话说明要讲什么，例如：解释实时双工链路的延迟构成" />
+        <button type="submit">生成</button>
+      </form>
+      <form id="tutorEditForm" class="chatbar">
+        <input id="tutorEdit" placeholder="局部修改，例如：把第 3 步标成 done" />
+        <button type="submit">修改</button>
+      </form>
+      <div id="tutorMsg" class="hint"></div>
+      <div id="tutor" class="tutor"></div>
+      <div class="controls">
+        <button id="tutorExport">导出 SVG</button>
+        <button id="tutorJson">导出 JSON</button>
+        <button id="tutorPush">把本地修改同步到服务端</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script type="module" src="/static/app.js"></script>
+</body>
+</html>

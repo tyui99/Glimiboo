@@ -1,0 +1,55 @@
+{
+  "id": "s3-demo",
+  "title": "S3 · 实时双工链路是怎么跑起来的",
+  "subtitle": "场景数据驱动；卡片由 tutor.js 渲染，可本地编辑后导出 JSON",
+  "cards": [
+    {
+      "id": "flow",
+      "type": "flowchart",
+      "title": "一次 1 秒输入块的路径",
+      "nodes": [
+        { "id": "mic", "label": "麦克风 16 kHz" },
+        { "id": "cam", "label": "画面 1 fps" },
+        { "id": "pre", "label": "streaming_prefill" },
+        { "id": "gen", "label": "streaming_generate" },
+        { "id": "tts", "label": "TTS + Token2Wav" },
+        { "id": "play", "label": "浏览器播放 24 kHz" }
+      ],
+      "edges": [["mic", "pre"], ["cam", "pre"], ["pre", "gen"], ["gen", "tts"], ["tts", "play"]]
+    },
+    {
+      "id": "lat",
+      "type": "timeline",
+      "title": "示例会话时间线",
+      "events": [
+        { "t": "0.00 s", "label": "客户端发出第 1 块音频" },
+        { "t": "0.56 s", "label": "prefill 完成（视觉 + 音频编码）" },
+        { "t": "0.70 s", "label": "听话块端到端返回（中位）" },
+        { "t": "1.87 s", "label": "说话块 generate（TTS 0.57 + 声码器 0.79）" }
+      ]
+    },
+    {
+      "id": "curve",
+      "type": "curve",
+      "title": "每块 generate 耗时（秒）",
+      "points": [
+        { "x": 1, "y": 0.16 }, { "x": 2, "y": 0.16 }, { "x": 3, "y": 1.99 },
+        { "x": 4, "y": 0.17 }, { "x": 5, "y": 0.17 }, { "x": 6, "y": 1.73 },
+        { "x": 7, "y": 0.16 }, { "x": 8, "y": 0.16 }
+      ],
+      "x_unit": "chunk",
+      "y_unit": "秒"
+    },
+    {
+      "id": "steps",
+      "type": "steps",
+      "title": "S3 当前状态",
+      "steps": [
+        { "id": "s1", "label": "S1 模型级双工（回放）", "state": "done" },
+        { "id": "s2", "label": "S2 浏览器实时链路 + 打断 + 重连", "state": "done" },
+        { "id": "s3", "label": "S3 输入模式 / 工具 / 教学卡片", "state": "doing" },
+        { "id": "s4", "label": "TTS 跨块重叠（待做）", "state": "todo" }
+      ]
+    }
+  ]
+}

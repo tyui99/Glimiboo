@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>local-omni · Visual Tutor</title>
+  <style>
+    :root { color-scheme: dark; }
+    body { margin: 0; background: #0d1117; color: #e6edf3; font: 14px/1.5 -apple-system, "Noto Sans CJK SC", sans-serif; }
+    header { display: flex; align-items: center; gap: 12px; padding: 12px 18px; border-bottom: 1px solid #21262d; }
+    h1 { font-size: 16px; margin: 0; }
+    .sub { color: #8b949e; font-size: 12px; }
+    main { padding: 18px; display: grid; grid-template-columns: minmax(0, 800px) 260px; gap: 18px; }
+    #stage { border: 1px solid #21262d; border-radius: 10px; padding: 12px; background: #0d1117; overflow: auto; }
+    aside { border: 1px solid #21262d; border-radius: 10px; padding: 12px; height: fit-content; }
+    button { background: #21262d; color: #e6edf3; border: 1px solid #30363d; border-radius: 6px; padding: 6px 10px; cursor: pointer; }
+    button:hover { background: #30363d; }
+    .hint { color: #8b949e; font-size: 12px; }
+    textarea { width: 100%; height: 180px; background: #0d1117; color: #e6edf3; border: 1px solid #30363d; border-radius: 6px; font: 12px/1.4 ui-monospace, monospace; }
+    .editable { cursor: pointer; }
+    .editable:hover { opacity: .75; }
+    .toast { position: fixed; right: 18px; bottom: 18px; background: #1f6feb; color: #fff; padding: 8px 12px; border-radius: 8px; opacity: 0; transition: opacity .2s; font-size: 12px; }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+<header>
+  <h1>Visual Tutor</h1>
+  <span class="sub">Scene JSON → 卡片 · 点文字可改，点步骤可切换状态</span>
+  <span style="margin-left:auto"></span>
+  <button id="export">导出 JSON</button>
+  <button id="reset">还原</button>
+</header>
+<main>
+  <div id="stage">loading…</div>
+  <aside>
+    <div class="hint">当前场景</div>
+    <div id="sceneId" style="margin:6px 0 12px;font-weight:600"></div>
+    <div class="hint">编辑后的 JSON（只读展示，用「导出」保存）</div>
+    <textarea id="json" readonly></textarea>
+    <p class="hint">编辑只发生在浏览器本地，不回写模型；这一步刻意保持轻量。</p>
+  </aside>
+</main>
+<div id="toast" class="toast"></div>
+
+<script type="module">
+import { renderScene, STYLES } from '/static/tutor.js';
+
+const stage = document.getElementById('stage');
+const jsonBox = document.getElementById('json');
+const toast = document.getElementById('toast');
+
+const style = document.createElement('style');
+style.textContent = STYLES;
+document.head.appendChild(style);
+
+let scene = null;
+let original = null;
+
+function showToast(msg) {
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 1400);
+}
+
+function draw() {
+  const { svg } = renderScene(scene);
+  stage.innerHTML = svg;
+  jsonBox.value = JSON.stringify(scene, null, 2);
+  document.getElementById('sceneId').textContent = scene.id || '(no id)';
+
+  stage.querySelectorAll('[data-node]').forEach((g) => {
+    g.classList.add('editable');
+    g.addEventListener('click', () => {
+      const id = g.getAttribute('data-node');
+      for (const card of scene.cards) {
+        const n = (card.nodes || []).find((x) => x.id === id);
+        if (!n) continue;
+        const next = prompt('节点文字', n.label);
+        if (next && next !== n.label) { n.label = next; draw(); showToast('已修改节点'); }
+        return;
+      }
+    });
+  });
+
+  stage.querySelectorAll('[data-step]').forEach((g) => {
+    g.classList.add('editable');
+    g.addEventListener('click', () => {
+      const sid = g.getAttribute('data-step');
+      const order = ['todo', 'doing', 'done'];
+      for (const card of scene.cards) {
+        const s = (card.steps || []).find((x, i) => (x.id || String(i)) === sid);
+        if (!s) continue;
+        s.state = order[(order.indexOf(s.state || 'todo') + 1) % order.length];
+        draw(); showToast('步骤状态：' + s.state);
+        return;
+      }
+    });
+  });
+}
+
+async function load() {
+  const res = await fetch('/api/scene/demo');
+  scene = await res.json();
+  original = JSON.parse(JSON.stringify(scene));
+  draw();
+}
+
+document.getElementById('export').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify(scene, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = (scene.id || 'scene') + '.json';
+  a.click();
+  showToast('已导出');
+});
+document.getElementById('reset').addEventListener('click', () => {
+  scene = JSON.parse(JSON.stringify(original));
+  draw(); showToast('已还原');
+});
+
+load().catch((e) => { stage.textContent = 'load failed: ' + e.message; });
+</script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+# model weights and caches (never committed)
+models/
+*.safetensors
+*.gguf
+*.pt
+*.bin
+
+# environments and third-party checkouts
+envs/
+third_party/*/
+third_party/*.log
+
+# generated run data: logs, audio, timelines, transcripts, artifacts
+runs/
+sessions/
+artifact_store/
+artifacts/
+
+# python
+__pycache__/
+*.pyc
+.venv/
+
+# editor / OS
+.DS_Store
+.idea/
+.vscode/

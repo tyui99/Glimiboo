@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Glimiboo · live</title>
+<link rel="stylesheet" href="/static/style.css" />
+<style>
+  .livewrap { max-width: 1080px; margin: 0 auto; padding: 0 16px 24px; display: grid; gap: 14px; }
+  .preview { position: relative; border-radius: 18px; overflow: hidden; background: #000; border: 1px solid var(--line); }
+  .preview video { width: 100%; display: block; aspect-ratio: 4/3; object-fit: cover; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .row .mode { background: transparent; border: 1px solid var(--line); color: var(--muted); border-radius: 10px; padding: 7px 12px; cursor: pointer; }
+  .row .mode.active { border-color: var(--accent); color: var(--text); }
+  .row .mode:disabled { opacity: .4; cursor: not-allowed; }
+  .big-mic { width: 92px; height: 92px; border-radius: 50%; border: 0; cursor: pointer;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #12111a;
+    font-size: 26px; margin: 8px auto; display: block; }
+  .big-mic:disabled { opacity: .4; }
+  .log { border: 1px solid var(--line); border-radius: 14px; padding: 10px; min-height: 120px; max-height: 220px; overflow: auto; background: var(--bg-soft); }
+  .line { font-size: 13px; padding: 3px 0; }
+  .hint { color: var(--muted); font-size: 12px; }
+  @media (max-width: 700px) { .preview video { aspect-ratio: 3/4; } }
+</style>
+</head>
+<body>
+<div class="aurora" aria-hidden="true"></div>
+<header class="top">
+  <a class="brand" href="/">
+    <span class="ghost" aria-hidden="true">
+      <svg viewBox="0 0 48 48" width="34" height="34">
+        <path d="M24 6c-8.3 0-14 6.2-14 14v18c0 2.2 2.6 3.4 4.3 2l3.2-2.6 3.3 2.7c1.2 1 2.9 1 4.1 0l3.3-2.7 3.2 2.6c1.7 1.4 4.3.2 4.3-2V20c0-7.8-5.7-14-14-14Z" fill="url(#g1)"/>
+        <circle cx="18.5" cy="21" r="2.6" fill="#0d0f14"/><circle cx="29.5" cy="21" r="2.6" fill="#0d0f14"/>
+        <defs><linearGradient id="g1" x1="10" y1="6" x2="38" y2="42"><stop stop-color="#b8a6ff"/><stop offset="1" stop-color="#7fe0d0"/></linearGradient></defs>
+      </svg>
+    </span>
+    <span class="brand-text"><strong>Glimiboo</strong><em>live · voice + camera + screen</em></span>
+  </a>
+  <div class="top-right"><span id="status" class="pill idle">ready</span></div>
+</header>
+
+<div class="livewrap">
+  <div class="preview"><video id="cam" autoplay playsinline muted></video></div>
+  <div class="row">
+    <button id="start" class="mode active">开始</button>
+    <button id="stop" class="mode">停止</button>
+    <button class="mode" data-mode="camera" disabled>摄像头</button>
+    <button class="mode" data-mode="screen" disabled>屏幕</button>
+    <button class="mode" data-mode="voice" disabled>仅语音</button>
+    <span id="queue" class="hint">播放 0</span>
+  </div>
+  <button id="mic" class="big-mic" disabled aria-label="按住说话（真实打断）">🎙</button>
+  <p class="hint">单路实时演示：同一时间只有一位访客能连上双工模型，其他人会收到排队提示。说话即可打断。</p>
+  <div id="log" class="log" aria-live="polite"></div>
+</div>
+<script type="module" src="/static/live.js"></script>
+</body>
+</html>
